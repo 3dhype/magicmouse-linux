@@ -1,0 +1,33 @@
+magicmouse-linux (1.2.0) unstable; urgency=low
+
+  * Accustand als icoontje in het venster.
+  * Muisje met de accustand in het paneel; een klik opent de instellingen.
+
+ -- 3dhype <noreply@example.invalid>  Mon, 21 Dec 2026 15:00:00 +0100
+
+magicmouse-linux (1.1.1) unstable; urgency=low
+
+  * Muis herkend aan het apparaatnummer: via Bluetooth draagt hij de naam die hij op een Mac kreeg.
+  * Accustand ook via Bluetooth.
+
+ -- 3dhype <noreply@example.invalid>  Mon, 21 Dec 2026 14:00:00 +0100
+
+magicmouse-linux (1.1.0) unstable; urgency=low
+
+  * Tekening van de muis met genummerde vlakken; het vlak dat je indrukt licht op.
+  * Bluetooth: zoeken, koppelen, verbinden, loskoppelen en vergeten.
+  * Grijze instellingen zien er nu ook echt grijs uit.
+
+ -- 3dhype <noreply@example.invalid>  Mon, 21 Dec 2026 13:30:00 +0100
+
+magicmouse-linux (1.0.1) unstable; urgency=low
+
+  * Scrollinstellingen meteen na het installeren vrijgegeven, en ook als de muis verbindt.
+
+ -- 3dhype <noreply@example.invalid>  Mon, 21 Dec 2026 12:30:00 +0100
+
+magicmouse-linux (1.0.0) unstable; urgency=low
+
+  * Eerste versie: instelvenster voor aanwijzer, scrollen en middelste knop.
+
+ -- 3dhype <noreply@example.invalid>  Mon, 21 Dec 2026 12:00:00 +0100

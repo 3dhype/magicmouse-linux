@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Magic Mouse settings
+Name[nl]=Magic Mouse-instellingen
+Comment=Configure the speed, scrolling and buttons of your Apple Magic Mouse
+Comment[nl]=Snelheid, scrollen en knoppen van je Apple Magic Mouse instellen
+Exec=magicmouse-instellingen
+Icon=input-mouse
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=apple;magic;mouse;scroll;
+Keywords[nl]=apple;magic;muis;scrollen;
+StartupWMClass=magicmouse-instellingen

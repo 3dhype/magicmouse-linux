@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Magic Mouse settings at login
+Name[nl]=Magic Mouse-instellingen bij inloggen
+Exec=magicmouse-achtergrond
+Icon=input-mouse
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-Delay=3

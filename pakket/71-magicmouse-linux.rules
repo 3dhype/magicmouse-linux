@@ -1,0 +1,4 @@
+# Laat gewone gebruikers de scrollinstellingen van het Magic Mouse-stuurprogramma aanpassen.
+# Bij het laden van het stuurprogramma, en telkens als het een muis oppakt.
+ACTION=="add", SUBSYSTEM=="module", KERNEL=="hid_magicmouse", RUN+="/bin/sh -c 'cd /sys/module/hid_magicmouse/parameters && chmod a+w scroll_speed scroll_acceleration emulate_3button emulate_scroll_wheel'"
+ACTION=="bind", SUBSYSTEM=="hid", DRIVER=="magicmouse", RUN+="/bin/sh -c 'cd /sys/module/hid_magicmouse/parameters && chmod a+w scroll_speed scroll_acceleration emulate_3button emulate_scroll_wheel'"
