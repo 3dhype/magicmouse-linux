@@ -1,3 +1,21 @@
+magicmouse-linux (1.4.0) unstable; urgency=low
+
+  * Vinkje "Tonen in Systeeminstellingen" om de pagina in Cinnamon aan of uit te zetten.
+
+ -- 3dhype <noreply@example.invalid>  Tue, 22 Dec 2026 11:00:00 +0100
+
+magicmouse-linux (1.3.1) unstable; urgency=low
+
+  * Melding als de muis is vastgelopen en steeds wegvalt.
+
+ -- 3dhype <noreply@example.invalid>  Tue, 22 Dec 2026 10:00:00 +0100
+
+magicmouse-linux (1.3.0) unstable; urgency=low
+
+  * Eigen pagina "Magic Mouse" in Systeeminstellingen van Cinnamon (Hardware).
+
+ -- 3dhype <noreply@example.invalid>  Mon, 21 Dec 2026 18:00:00 +0100
+
 magicmouse-linux (1.2.0) unstable; urgency=low
 
   * Accustand als icoontje in het venster.

@@ -137,21 +137,20 @@ class Muistekening(Gtk.DrawingArea):
 
 
 # ---------------------------------------------------------------- venster
-class Venster(Gtk.Window):
-    def __init__(self):
-        super().__init__(title=T('Magic Mouse-instellingen'))
-        self.set_icon_name('input-mouse')
-        self.set_border_width(18)
-        self.set_resizable(False)
+class Inhoud(Gtk.Box):
+    """Alle instellingen in één vak: los in een venster (los=True) of als pagina in Systeeminstellingen."""
+    def __init__(self, los=True):
+        super().__init__()
         self.s = mm.lees()
         self.wacht = None
         self.knoppen = {}
         self.stuurrijen = []
         self.vullen = True
         self.bezig = False
+        self.klokken = []
 
         hoofd = Gtk.Box(spacing=28)
-        self.add(hoofd)
+        self.pack_start(hoofd, True, True, 0)
 
         # links: tekening, uitleg en Bluetooth
         links = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -242,18 +241,22 @@ class Venster(Gtk.Window):
         standaard = Gtk.Button(label=T('Standaard'))
         standaard.connect('clicked', self.standaard)
         sluit = Gtk.Button(label=T('Sluiten'))
-        sluit.connect('clicked', lambda *_: self.close())
+        sluit.connect('clicked', lambda *_: self.get_toplevel().close())
         onder.pack_start(standaard, False, False, 0)
-        onder.pack_end(sluit, False, False, 0)
+        systeem = self.vink('systeem', T('Tonen in Systeeminstellingen'))
+        systeem.set_tooltip_text(T('Zet deze instellingen ook als pagina bij Apparatuur in Systeeminstellingen. '
+                                   'Je ziet het verschil als je Systeeminstellingen opnieuw opent.'))
+        if os.path.exists(mm.SYSTEEM):      # alleen met Cinnamon
+            onder.pack_start(systeem, False, False, 8)
+        if los:
+            onder.pack_end(sluit, False, False, 0)
         rechts.pack_end(onder, False, False, 0)
         onder.set_margin_top(8)
 
-        self.connect('destroy', self.dicht)
         self.vul()
-        self.toon_status()
-        self.bt_vernieuw()
-        GLib.timeout_add_seconds(5, self.toon_status)
-        GLib.timeout_add_seconds(5, self.bt_vernieuw)
+        # alleen bijwerken zolang het vak te zien is (in Systeeminstellingen blijft het bestaan)
+        self.connect('map', self.zichtbaar)
+        self.connect('unmap', self.weg)
 
     # ------------------------------------------------ onderdelen
     def kop(self, tekst):
@@ -452,10 +455,39 @@ class Venster(Gtk.Window):
         self.tekening.druk(e.button)
         return True
 
-    def dicht(self, *_):
+    def zichtbaar(self, *_):
+        self.s = mm.lees()      # kan intussen elders veranderd zijn
+        self.vul()
+        self.toon_status()
+        self.bt_vernieuw()
+        self.klokken = [GLib.timeout_add_seconds(5, self.toon_status),
+                        GLib.timeout_add_seconds(5, self.bt_vernieuw)]
+
+    def weg(self, *_):
+        for k in self.klokken:
+            GLib.source_remove(k)
+        self.klokken = []
+        self.bewaar_nu()
+
+    def bewaar_nu(self):
+        """Een wijziging die nog op de wachttijd wacht meteen bewaren."""
         if self.wacht:
             GLib.source_remove(self.wacht)
             self.toepassen()
+
+
+class Venster(Gtk.Window):
+    def __init__(self):
+        super().__init__(title=T('Magic Mouse-instellingen'))
+        self.set_icon_name('input-mouse')
+        self.set_border_width(18)
+        self.set_resizable(False)
+        self.inhoud = Inhoud()
+        self.add(self.inhoud)
+        self.connect('destroy', self.dicht)
+
+    def dicht(self, *_):
+        self.inhoud.bewaar_nu()
         Gtk.main_quit()
 
 

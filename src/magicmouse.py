@@ -15,6 +15,7 @@ import glob, json, os, subprocess, sys, time
 NAAM = 'Magic Mouse'
 MAP = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'magicmouse-linux')
 BESTAND = os.path.join(MAP, 'instellingen.json')
+SYSTEEM = '/usr/share/cinnamon/cinnamon-settings/cinnamon-settings.py'     # Systeeminstellingen van Cinnamon
 PARAMS = '/sys/module/hid_magicmouse/parameters'
 
 STANDAARD = {
@@ -29,6 +30,8 @@ STANDAARD = {
     'scrollversnelling': False,
     'middelknop': True,         # tik in het midden is middelklik
     'scrollwiel': True,         # vegen met de vinger is scrollen
+    # programma
+    'systeem': True,            # ook als pagina in Systeeminstellingen van Cinnamon
 }
 STUUR = {'scrollsnelheid': 'scroll_speed', 'scrollversnelling': 'scroll_acceleration',
          'middelknop': 'emulate_3button', 'scrollwiel': 'emulate_scroll_wheel'}
@@ -272,6 +275,71 @@ def pas_toe(s):
     return aantal
 
 
+# ---------------------------------------------------------------- vastgelopen muis
+class Wegvallen:
+    """Herkent een vastgelopen muis: hij verbindt wel maar zwijgt daarna, zodat Bluetooth hem na ruim
+    20 seconden loslaat, en dat telkens opnieuw. Alleen de muis zelf uit en aan zetten helpt dan."""
+    KORT = 40       # seconden; een verbinding die langer duurt, telt als gezond
+    FLITS = 5       # korter dan dit is het wisselen van stuurprogramma bij het verbinden
+    PAUZE = 60      # langer weg dan dit: de muis was gewoon uit
+    AANTAL = 3
+
+    def __init__(self):
+        self.sinds = self.weg = None
+        self.keer, self.gemeld = 0, False
+
+    def verbonden(self, nu):
+        if self.weg is not None and nu - self.weg > self.PAUZE:
+            self.keer = 0
+        self.sinds = nu
+
+    def verbroken(self, nu):
+        """Geeft True als het tijd is voor een melding; één keer per reeks."""
+        duur, self.sinds, self.weg = None if self.sinds is None else nu - self.sinds, None, nu
+        if duur is None or duur < self.FLITS:
+            return False
+        if duur > self.KORT:
+            self.keer, self.gemeld = 0, False
+            return False
+        self.keer += 1
+        if self.keer < self.AANTAL or self.gemeld:
+            return False
+        self.gemeld = True
+        return True
+
+
+def is_magic_apparaat(d):
+    """Of een Gdk.Device een Magic Mouse is."""
+    try:
+        return int(d.get_vendor_id(), 16) in APPLE and int(d.get_product_id(), 16) in PRODUCT_IDS
+    except (TypeError, ValueError):
+        return False
+
+
+def bewaak_wegvallen(stoel, meld, klok=time.monotonic):
+    """Roept meld() aan als de muis steeds kort na het verbinden wegvalt."""
+    w = Wegvallen()
+    stoel.connect('device-added', lambda _, d: is_magic_apparaat(d) and w.verbonden(klok()))
+    stoel.connect('device-removed', lambda _, d: is_magic_apparaat(d) and w.verbroken(klok()) and meld())
+
+
+def meld_vastgelopen():
+    """Bureaubladmelding die blijft staan tot je hem wegklikt. Geeft het nummer ervan, of None als het
+    niet lukte. Wacht op antwoord: anders verdwijnt de verbinding voordat het bericht verstuurd is."""
+    from gi.repository import Gio, GLib
+    from taal import T
+    try:
+        return Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
+            'org.freedesktop.Notifications', '/org/freedesktop/Notifications', 'org.freedesktop.Notifications',
+            'Notify', GLib.Variant('(susssasa{sv}i)', (
+                NAAM, 0, 'input-mouse', T('De Magic Mouse valt steeds weg'),
+                T('Waarschijnlijk is de muis vastgelopen. Zet hem met het schuifje onderop uit, wacht 10 tellen '
+                  'en zet hem weer aan.'), [], {'urgency': GLib.Variant('y', 2)}, 0)),
+            None, Gio.DBusCallFlags.NONE, 5000, None).unpack()[0]
+    except GLib.Error as fout:
+        print(fout, flush=True)
+
+
 # ---------------------------------------------------------------- achtergrond
 def achtergrond():
     """Instellingen toepassen bij inloggen, bij het verbinden van de muis en na Cinnamons eigen muisinstellingen."""
@@ -294,6 +362,7 @@ def achtergrond():
 
     stoel = Gdk.Display.get_default().get_default_seat()
     stoel.connect('device-added', later)
+    bewaak_wegvallen(stoel, meld_vastgelopen)
     bewaakt = []
     for schema in ('org.cinnamon.desktop.peripherals.mouse', 'org.gnome.desktop.peripherals.mouse'):
         if Gio.SettingsSchemaSource.get_default().lookup(schema, True):

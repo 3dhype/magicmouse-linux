@@ -4,6 +4,16 @@ import os
 
 EN = {
     'Magic Mouse-instellingen': 'Magic Mouse settings',
+    'De Magic Mouse valt steeds weg': 'The Magic Mouse keeps disconnecting',
+    'Waarschijnlijk is de muis vastgelopen. Zet hem met het schuifje onderop uit, wacht 10 tellen en zet hem weer aan.':
+        'The mouse has probably frozen. Switch it off underneath, wait 10 seconds and switch it on again.',
+    'Snelheid, scrollen en Bluetooth van de Apple Magic Mouse': 'Speed, scrolling and Bluetooth for the Apple Magic Mouse',
+    'magic mouse, apple, muis, scrollen, bluetooth, accu': 'magic mouse, apple, mouse, scrolling, bluetooth, battery',
+    'Tonen in Systeeminstellingen': 'Show in System Settings',
+    'Zet deze instellingen ook als pagina bij Apparatuur in Systeeminstellingen. '
+    'Je ziet het verschil als je Systeeminstellingen opnieuw opent.':
+        'Also adds these settings as a page under Hardware in System Settings. '
+        'You will see the change the next time you open System Settings.',
     'Aanwijzer': 'Pointer', 'Snelheid': 'Speed', 'traag': 'slow', 'snel': 'fast',
     'Versnelling': 'Acceleration',
     'Oplopend: sneller bewegen gaat verder': 'Adaptive: faster movement goes further',

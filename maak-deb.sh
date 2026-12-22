@@ -1,7 +1,7 @@
 #!/bin/sh
 # Bouwt magicmouse-linux_<versie>_all.deb in de map uit/
 set -eu
-VERSIE=1.2.0     # ook bijwerken: pakket/changelog en CHANGELOG.md
+VERSIE=1.4.0     # ook bijwerken: pakket/changelog en CHANGELOG.md
 BEHEERDER='3dhype <noreply@example.invalid>'
 cd "$(dirname "$0")"
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
@@ -16,6 +16,7 @@ chmod 755 "$D"/usr/bin/*
 install -Dm644 pakket/71-magicmouse-linux.rules "$D/usr/lib/udev/rules.d/71-magicmouse-linux.rules"
 install -Dm644 pakket/magicmouse-linux-autostart.desktop "$D/etc/xdg/autostart/magicmouse-linux.desktop"
 install -Dm644 pakket/magicmouse-instellingen.desktop "$D/usr/share/applications/magicmouse-instellingen.desktop"
+install -Dm644 pakket/cs_magicmouse.py "$D/usr/share/cinnamon/cinnamon-settings/modules/cs_magicmouse.py"
 install -Dm644 pakket/copyright "$D/usr/share/doc/magicmouse-linux/copyright"
 gzip -9nc pakket/changelog > "$D/usr/share/doc/magicmouse-linux/changelog.gz"
 chmod 644 "$D/usr/share/doc/magicmouse-linux/changelog.gz"

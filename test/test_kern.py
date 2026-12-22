@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Tests voor bewaren en het opbouwen van de instellingen. Raakt de muis zelf niet aan."""
 import json, os, sys, tempfile, unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 import magicmouse as mm
@@ -97,6 +98,78 @@ class Bluetooth(unittest.TestCase):
     def test_geen_magic_mouse(self):
         self.assertFalse(mm.is_magic({'modalias': 'bluetooth:v004Cp2002d0100'}))   # AirPods-achtig
         self.assertFalse(mm.is_magic({}))
+
+
+class Wegvallen(unittest.TestCase):
+    """De muis is vastgelopen als hij telkens kort na het verbinden wegvalt."""
+    class Stoel:
+        def __init__(self):
+            self.volgers = {}
+
+        def connect(self, sein, f):
+            self.volgers[sein] = f
+
+    class Apparaat:
+        def __init__(self, v, p):
+            self.get_vendor_id, self.get_product_id = lambda: v, lambda: p
+
+    def draai(self, verbindingen, v='004c', p='0269'):
+        """verbindingen: (seconden verbonden, seconden weg). Geeft na welke verbindingen er gemeld is."""
+        stoel, d, nu, gemeld = self.Stoel(), self.Apparaat(v, p), [100.0], []
+        mm.bewaak_wegvallen(stoel, lambda: gemeld.append(i), klok=lambda: nu[0])
+        for i, (aan, weg) in enumerate(verbindingen, 1):
+            stoel.volgers['device-added'](stoel, d)
+            nu[0] += aan
+            stoel.volgers['device-removed'](stoel, d)
+            nu[0] += weg
+        return gemeld
+
+    def test_vastgelopen_geeft_een_melding(self):
+        self.assertEqual(self.draai([(22.7, 5.5)] * 8), [3])
+
+    def test_opnieuw_na_een_gezonde_verbinding(self):
+        self.assertEqual(self.draai([(23, 5)] * 4 + [(3600, 5)] + [(23, 5)] * 3), [3, 8])
+
+    def test_gewoon_gebruik_geeft_niets(self):
+        self.assertEqual(self.draai([(3600, 5)] * 5), [])
+        self.assertEqual(self.draai([(23, 5), (23, 5), (300, 5), (23, 5), (23, 5)]), [])
+        self.assertEqual(self.draai([(23, 300)] * 5), [])       # steeds zelf uitgezet
+
+    def test_wisselen_van_stuurprogramma_telt_niet(self):
+        self.assertEqual(self.draai([(0.1, 0.1)] * 6), [])
+        self.assertEqual(self.draai([(0.1, 0.1), (23, 5)] * 3), [6])
+
+    def test_andere_apparaten_tellen_niet(self):
+        self.assertEqual(self.draai([(23, 5)] * 5, v='056a', p='00ba'), [])
+        self.assertEqual(self.draai([(23, 5)] * 5, v=None, p=None), [])
+
+
+@unittest.skipUnless(os.environ.get('DISPLAY'), 'geen scherm')
+class Systeeminstellingen(unittest.TestCase):
+    def test_vinkje_bepaalt_of_cinnamon_de_pagina_toont(self):
+        import importlib.util
+        import instellingen
+        pad = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pakket', 'cs_magicmouse.py')
+        spec = importlib.util.spec_from_file_location('cs_magicmouse', pad)
+        cs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cs)
+        self.assertEqual(cs.BESTAND, mm.BESTAND)
+        with tempfile.TemporaryDirectory() as d:
+            cs.BESTAND = os.path.join(d, 'instellingen.json')
+            toont = lambda: cs.Module._loadCheck(None)
+            with mock.patch.object(mm, 'BESTAND', cs.BESTAND), mock.patch.object(mm, 'pas_toe'):
+                w = instellingen.Inhoud()
+                self.addCleanup(w.destroy)
+                vink = w.knoppen['systeem'][0]
+                self.assertTrue(vink.get_active() and toont())
+                for aan in (False, True):
+                    vink.set_active(aan)
+                    w.bewaar_nu()
+                    self.assertEqual(toont(), aan)
+                    self.assertEqual(mm.lees()['systeem'], aan)
+            with open(cs.BESTAND, 'w') as f:
+                f.write('{kapot')
+            self.assertTrue(toont())
 
 
 class Accu(unittest.TestCase):
