@@ -33,7 +33,7 @@ given on a Mac or iPad.
 ## Installing
 
     ./maak-deb.sh
-    sudo apt install ./uit/magicmouse-linux_1.4.0_all.deb
+    sudo apt install ./uit/magicmouse-linux_1.5.0_all.deb
 
 **Magic Mouse settings** then appears in the menu. The package includes a udev rule that lets you change the
 scroll settings of the driver (`hid_magicmouse`) without administrator rights.

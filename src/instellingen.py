@@ -9,20 +9,19 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 import magicmouse as mm
-import accu
+import accu, kleur
 from taal import T
 
 VOORBEELD = '\n'.join('%d. %s' % (i, T('Tekst om in te scrollen.')) + ' ·' * (i % 40) for i in range(1, 120))
-BLAUW = (.45, .62, 1)
 LABEL = 130          # breedte van de labels voor de schuiven, zodat alles onder elkaar staat
 
 
 # ---------------------------------------------------------------- tekening
 def nummer(cr, n, x, y, r=9):
-    """Blauw rondje met een nummer, zoals in het Wacom-programma."""
+    """Rondje in de themakleur met een nummer, zoals in het Wacom-programma."""
     cr.new_path()
     cr.arc(x, y, r, 0, 2 * math.pi)
-    cr.set_source_rgb(*BLAUW)
+    cr.set_source_rgb(*kleur.bol())
     cr.fill()
     cr.set_source_rgb(1, 1, 1)
     cr.set_font_size(12)
@@ -83,12 +82,12 @@ class Muistekening(Gtk.DrawingArea):
             muisvorm(cr, x, y, b, h)
             cr.clip()
             cr.rectangle(x if links else x + b / 2, y, b / 2, voor)
-            cr.set_source_rgba(*BLAUW, .45)
+            cr.set_source_rgba(*kleur.lijn(), .45)
             cr.fill()
             cr.restore()
         if self.ingedrukt == 2 and s['middelknop']:
             cr.arc(x + b / 2, y + voor * .55, 16, 0, 2 * math.pi)
-            cr.set_source_rgba(*BLAUW, .55)
+            cr.set_source_rgba(*kleur.lijn(), .55)
             cr.fill()
         # de naad tussen links en rechts
         cr.set_source_rgb(.72, .72, .76)
@@ -114,7 +113,7 @@ class Muistekening(Gtk.DrawingArea):
         # stip voor de middelklik
         if s['middelknop']:
             cr.arc(x + b / 2, y + voor * .62, 3.5, 0, 2 * math.pi)
-            cr.set_source_rgb(*BLAUW)
+            cr.set_source_rgb(*kleur.lijn())
             cr.fill()
         # nummers met lijntjes naar buiten: (nummer, punt op de muis, nummer ernaast)
         lx, rx = x - 22, x + b + 22
@@ -128,7 +127,7 @@ class Muistekening(Gtk.DrawingArea):
         if s['scrollwiel']:
             punten.append((4, x + b / 2 - 30, y + h * .62, lx, y + h * .62))
         for n, px, py, nx, ny in punten:
-            cr.set_source_rgb(*BLAUW)
+            cr.set_source_rgb(*kleur.lijn())
             cr.set_line_width(1)
             cr.move_to(px, py)
             cr.line_to(nx, ny)

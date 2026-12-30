@@ -1,14 +1,14 @@
 #!/bin/sh
 # Bouwt magicmouse-linux_<versie>_all.deb in de map uit/
 set -eu
-VERSIE=1.4.0     # ook bijwerken: pakket/changelog en CHANGELOG.md
+VERSIE=1.5.0     # ook bijwerken: pakket/changelog en CHANGELOG.md
 BEHEERDER='3dhype <noreply@example.invalid>'
 cd "$(dirname "$0")"
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 chmod 755 "$D"
 L=$D/usr/share/magicmouse-linux
 install -Dm755 -t "$L" src/magicmouse.py src/instellingen.py
-install -Dm644 -t "$L" src/taal.py src/accu.py
+install -Dm644 -t "$L" src/taal.py src/kleur.py src/accu.py
 install -d "$D/usr/bin" "$D/DEBIAN"
 printf '#!/bin/sh\nexec /usr/bin/python3 /usr/share/magicmouse-linux/magicmouse.py --achtergrond "$@"\n' > "$D/usr/bin/magicmouse-achtergrond"
 printf '#!/bin/sh\nexec /usr/bin/python3 /usr/share/magicmouse-linux/instellingen.py "$@"\n' > "$D/usr/bin/magicmouse-instellingen"

@@ -33,7 +33,7 @@ hij op een Mac of iPad kreeg.
 ## Installeren
 
     ./maak-deb.sh
-    sudo apt install ./uit/magicmouse-linux_1.4.0_all.deb
+    sudo apt install ./uit/magicmouse-linux_1.5.0_all.deb
 
 Daarna staat **Magic Mouse-instellingen** in het menu. Het pakket bevat een udev-regel waarmee je de
 scrollinstellingen van het stuurprogramma (`hid_magicmouse`) zonder beheerrechten kunt aanpassen.
