@@ -68,6 +68,11 @@ zoals GNOME, KDE, Xfce en MATE, is het vinkje er niet en gebruik je het losse ve
 
     ./controleer.sh pakket
 
+## Ook van 3dhype
+
+- [intuos4-linux](https://github.com/3dhype/intuos4-linux): knoppen, ring en schermpjes van de Wacom Intuos4
+- [airpods-linux](https://github.com/3dhype/airpods-linux): accu, ruisonderdrukking en pauzeren voor Apple AirPods
+
 ## Licentie
 
 GPL-3.0 of later. Niet gemaakt of goedgekeurd door Apple.

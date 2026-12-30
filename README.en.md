@@ -67,6 +67,11 @@ such as GNOME, KDE, Xfce and MATE, the checkbox is not there and you use the sep
 
     ./controleer.sh pakket
 
+## Also by 3dhype
+
+- [intuos4-linux](https://github.com/3dhype/intuos4-linux/blob/main/README.en.md): keys, ring and displays of the Wacom Intuos4
+- [airpods-linux](https://github.com/3dhype/airpods-linux/blob/main/README.en.md): battery, noise control and pausing for Apple AirPods
+
 ## Licence
 
 GPL-3.0 or later. Not made or endorsed by Apple.
